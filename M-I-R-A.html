@@ -1,0 +1,703 @@
+<meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /><title>Chat Web Consultas</title><link rel="icon" type="image/x-icon" href="/MiraGroup.ico" /><!-- Si tu CMS inyecta el favicon con plantilla, deja también esta línea --><link rel="icon" type="image/x-icon" href="/MiraGroup.ico" />
+<style>
+    /* ---------- BASE (escritorio / ventana ancha) ---------- */
+.custom-hero-section {
+  width: 100% !important;
+  height: 100vh !important;
+  height: 100dvh !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  padding: clamp(10px, 2vw, 30px) clamp(10px, 2vw, 24px) !important;
+}
+
+.hero-container {
+  flex-wrap: nowrap !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  width: 100% !important;
+  margin: auto 0 !important;
+}
+
+/* MODIFICADO: Ajustado para darle más espacio al chat (30% texto / 70% chat) */
+.hero-content {
+  flex: 1 1 30% !important;
+  min-width: 0 !important;
+  padding: 8px 24px 24px 4px !important;
+}
+
+/* MODIFICADO: Aumentado el ancho máximo del contenedor del chat de 1000px a 1300px */
+.hero-chat-wrapper {
+  flex: 1 1 70% !important;
+  min-width: 0 !important;
+  max-width: 1300px !important;
+  padding: 16px !important;
+  display: flex !important;
+}
+
+.chat-card {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  /* alto proporcional a la ventana, entre 380px y 720px */
+  height: clamp(380px, calc(100vh - 140px), 720px) !important;
+  height: clamp(380px, calc(100dvh - 140px), 720px) !important;
+  padding: clamp(12px, 1.6vw, 24px) !important;
+}
+
+.hero-title {
+  font-size: clamp(1.6rem, 3.2vw, 3.8rem) !important;
+}
+
+.hero-description {
+  font-size: clamp(0.85rem, 1.2vw, 1.05rem) !important;
+  max-width: 520px !important;
+}
+
+.brand-block img {
+  height: clamp(38px, 5vw, 76px) !important;
+}
+
+.chips-container {
+  max-width: 550px !important;
+}
+
+/* ---------- TABLET / MÓVIL / VENTANA ANGOSTA (1 columna) ---------- */
+@media (max-width: 1100px) {
+  .custom-hero-section {
+    justify-content: flex-start !important;
+    padding: 12px !important;
+  }
+
+  .hero-container {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    justify-content: flex-start !important;
+    margin: 0 !important;
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+  }
+
+  .hero-content {
+    flex: 0 0 auto !important;
+    padding: 4px 8px 10px !important;
+    text-align: center !important;
+  }
+
+  .brand-block {
+    justify-content: center !important;
+    margin-bottom: 10px !important;
+    gap: 10px !important;
+  }
+  .brand-block img {
+    height: clamp(34px, 6vw, 56px) !important;
+  }
+  .brand-block div {
+    font-size: clamp(0.66rem, 1.6vw, 0.8rem) !important;
+    text-align: left !important;
+  }
+
+  .hero-title {
+    font-size: clamp(1.2rem, 4.2vw, 2rem) !important;
+    margin-bottom: 8px !important;
+    text-align: center !important;
+  }
+
+  .hero-description {
+    font-size: clamp(0.78rem, 1.8vw, 0.95rem) !important;
+    line-height: 1.4 !important;
+    margin: 0 auto 12px auto !important;
+    max-width: 640px !important;
+    text-align: center !important;
+  }
+
+  .chips-container {
+    max-width: 640px !important;
+    gap: 6px !important;
+    justify-content: center !important;
+    margin: 0 auto !important;
+  }
+  .chip-btn {
+    font-size: clamp(0.62rem, 1.6vw, 0.8rem) !important;
+    padding: 8px 6px !important;
+  }
+
+  /* El chat toma TODO el espacio restante (mínimo 440px; si no cabe, hay scroll) */
+  .hero-chat-wrapper {
+    flex: 1 1 auto !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-height: 440px !important;
+    margin: 0 auto !important;
+    padding: 8px !important;
+    display: flex !important;
+  }
+  .chat-card {
+    height: auto !important;
+    min-height: 0 !important;
+    flex: 1 1 auto !important;
+  }
+
+  .footer-note {
+    display: none !important;
+  }
+}
+
+/* ---------- VENTANAS MUY BAJAS (ej. celular horizontal) ---------- */
+@media (max-height: 560px) and (max-width: 1100px) {
+  .hero-description { display: none !important; }
+  .hero-title { margin-bottom: 6px !important; }
+  .brand-block { margin-bottom: 6px !important; }
+  .hero-chat-wrapper { min-height: 300px !important; }
+}
+
+/* ---------- ESCRITORIO PERO CON POCO ALTO ---------- */
+@media (min-width: 1101px) and (max-height: 620px) {
+  .hero-description { display: none !important; }
+  .brand-block { margin-bottom: 14px !important; }
+}
+
+@media (max-width: 480px) {
+  .chip-btn { font-size: 0.66rem !important; padding: 7px 4px !important; }
+}
+
+
+/* Modal de contratas */
+.hero-content { position: relative !important; }
+
+.contratas-modal {
+  display: none;
+  position: absolute;
+  inset: 0;
+  background-color: #fff;
+  border-radius: 20px;
+  box-shadow: rgba(0,0,0,0.25) 0px 20px 50px;
+  z-index: 60;
+  flex-direction: column;
+  padding: 20px;
+  overflow: hidden;
+}
+.contratas-modal.active { display: flex; }
+
+.contratas-modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #f0f0f0;
+  padding-bottom: 12px;
+  margin-bottom: 12px;
+  flex-shrink: 0;
+}
+
+.contratas-list {
+  flex-grow: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-right: 6px;
+}
+
+.contrata-item {
+  background-color: rgba(0, 92, 255, 0.06);
+  border: 1px solid rgba(0, 92, 255, 0.15);
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+.contrata-name { font-weight: 600; font-size: 0.85rem; color: #1a1a1a; }
+.contrata-ruc  { font-size: 0.72rem; color: rgba(26,26,26,0.55); margin-top: 2px; }
+
+/* En 1 columna el hero es pequeño: el modal pasa a pantalla completa */
+@media (max-width: 1100px) {
+  .contratas-modal {
+    position: fixed !important;
+    inset: 0 !important;
+    border-radius: 0 !important;
+    z-index: 999 !important;
+  }
+}
+
+
+/* ===== Integración Power Automate: botones, estados y toast ===== */
+.btn-descarga {
+  display: inline-flex; align-items: center; gap: 6px;
+  background-color: #005CFF; color: #fff; border: none; border-radius: 10px;
+  padding: 7px 12px; font-size: 0.78rem; font-weight: 600; cursor: pointer;
+  font-family: 'Segoe UI', Inter, sans-serif; transition: background-color .2s ease;
+}
+.btn-descarga:hover { background-color: #0047c7; }
+.btn-descarga:disabled, .chip-btn:disabled { opacity: .7; cursor: progress; }
+
+.pp-spinner {
+  display: inline-block; width: 14px; height: 14px; margin-right: 6px; vertical-align: -2px;
+  border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%;
+  animation: pp-spin .8s linear infinite;
+}
+@keyframes pp-spin { to { transform: rotate(360deg); } }
+
+.contratas-estado { padding: 24px 8px; text-align: center; font-size: .85rem; color: rgba(26,26,26,.65); }
+.contratas-estado.error { color: #b42318; }
+.btn-reintentar {
+  margin-top: 10px; background: transparent; border: 1px solid #005CFF; color: #005CFF;
+  border-radius: 8px; padding: 6px 14px; cursor: pointer; font-weight: 600;
+}
+.contratas-footer { flex-shrink: 0; padding-top: 10px; font-size: .7rem; color: rgba(26,26,26,.5); text-align: right; }
+
+.pp-toast {
+  position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(20px);
+  background: #0f172a; color: #fff; padding: 10px 18px; border-radius: 10px;
+  font-size: .85rem; opacity: 0; pointer-events: none; transition: all .25s ease; z-index: 2000;
+  font-family: 'Segoe UI', Inter, sans-serif; max-width: calc(100vw - 32px);
+}
+.pp-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+.pp-toast.error { background: #b42318; }
+
+@media (max-width: 480px) {
+  .btn-descarga span { display: none; } /* en móvil solo el ícono */
+}
+</style>
+
+<style id="webchat-overrides">
+  #webchat { position: absolute; inset: 0; }
+  #webchat .webchat__basic-transcript__transcript { padding-inline: 8px; }
+
+  /* Burbujas del agente: aprovechar todo el ancho disponible */
+  #webchat .webchat__stacked-layout__content { max-width: 100%; }
+  #webchat .webchat__stacked-layout__message-row,
+  #webchat .webchat__stacked-layout__main { max-width: 100%; }
+  #webchat .webchat__bubble:not(.webchat__bubble--from-user) .webchat__bubble__content { width: 100%; }
+
+  /* Tablas HTML/Markdown generadas por el LLM */
+  #webchat .webchat__render-markdown { overflow-x: auto; }
+  #webchat .webchat__render-markdown table {
+    width: 100%;
+    table-layout: auto;
+    border-collapse: collapse;
+    margin: 8px 0;
+    font-size: 0.82rem;
+  }
+  #webchat .webchat__render-markdown th,
+  #webchat .webchat__render-markdown td {
+    padding: 5px 10px;
+    border-bottom: 1px solid #e2e8f0;
+    text-align: left;
+    vertical-align: top;
+    white-space: normal;
+    word-break: normal;
+    overflow-wrap: normal;
+    hyphens: none;
+  }
+  #webchat .webchat__render-markdown th {
+    white-space: nowrap;          /* encabezados en una sola línea: "Cantidad" ya no se parte */
+    background: #f1f5f9;
+    font-weight: 700;
+  }
+  #webchat .webchat__render-markdown td:last-child,
+  #webchat .webchat__render-markdown th:last-child { text-align: right; }
+</style>
+<div class="custom-hero-section" style="box-sizing: border-box; font-family: 'Segoe UI', Inter, -apple-system, BlinkMacSystemFont, sans-serif; height: 100vh; width: 100vw; padding: 30px 24px; display: flex; flex-direction: column; justify-content: space-between; align-items: center; background-image: url('/fondo.png'); background-size: cover; background-position: center; background-repeat: no-repeat; overflow: hidden; position: relative;">
+  <main class="hero-container" style="box-sizing: border-box; font-family: 'Segoe UI', Inter, -apple-system, BlinkMacSystemFont, sans-serif; display: flex; flex-wrap: wrap; max-width: 1610px; width: 100%; align-items: center; margin: auto 0;">
+    <section class="hero-content" style="box-sizing: border-box; font-family: 'Segoe UI', Inter, -apple-system, BlinkMacSystemFont, sans-serif; flex-grow: 1; flex-shrink: 1; flex-basis: 350px; padding: 8px 32px 24px 4px;">
+      <div class="brand-block" style="box-sizing: border-box; display: flex; align-items: center; gap: 16px; margin-bottom: 36px;">
+                <img src="/Entel.png" alt="Entel" onclick="window.openContratasModal()" style="max-width: 100%; box-sizing: border-box; height: 76px; width: auto; flex-shrink: 0; cursor: pointer;" />
+        <div style="box-sizing: border-box; font-family: 'Segoe UI', Inter, -apple-system, BlinkMacSystemFont, sans-serif; color: #005CFF; font-size: 0.85rem; font-weight: 600; line-height: 1.4;">
+          <div style="box-sizing: border-box; font-weight: 800;">Vicepresidencia de Redes</div>
+          <div style="box-sizing: border-box; font-weight: 460;">SubGerencia de Calidad, Gestión Financiera</div>
+          <div style="box-sizing: border-box; font-weight: 460;">y Cumplimiento Regulatorio de Redes</div>
+        </div>
+      </div>
+      <h1 class="hero-title" style="box-sizing: border-box; font-family: 'Segoe UI', Inter, -apple-system, BlinkMacSystemFont, sans-serif; font-size: clamp(2.5rem, 4vw, 3.8rem); font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; margin-bottom: 20px;"><span style="box-sizing: border-box; color: #1a1a1a;">Hola, soy tu </span><br style="box-sizing: border-box;" /><span style="box-sizing: border-box; color: #005CFF; font-family: 'Segoe UI', sans-serif; font-weight: 700;"> agente del Stock VRE</span></h1>
+      <p class="hero-description" style="box-sizing: border-box; font-family: 'Segoe UI', Inter, -apple-system, BlinkMacSystemFont, sans-serif; color: rgba(26, 26, 26, 0.75); font-size: 1.05rem; line-height: 1.7; margin-bottom: 32px; max-width: 520px;">Estoy listo para ayudarle a gestionar su inventario, consultar stock en tiempo real y resolver cualquier duda técnica al instante.</p>
+      <div class="chips-container" style="box-sizing: border-box; font-family: 'Segoe UI', Inter, -apple-system, BlinkMacSystemFont, sans-serif; display: flex; flex-wrap: nowrap; gap: 10px; max-width: 550px;">
+        <button type="button" id="btnGenerarReporte" class="chip-btn" style="box-sizing: border-box; display: flex; flex: 1 1 0%; min-width: 0; align-items: center; justify-content: center; gap: 6px; font-family: 'Segoe UI', Inter, sans-serif; background-color: rgba(0, 92, 255, 0.1); border: 1px solid rgba(0, 92, 255, 0.35); border-radius: 12px; color: #005CFF; cursor: pointer; font-size: 0.82rem; font-weight: 600; padding: 12px 10px; white-space: nowrap; transition: all 0.25s ease;">
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#005CFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="box-sizing: border-box;">
+            <path d="M4 19V6a2 2 0 012-2h12a2 2 0 012 2v13l-3-2-3 2-3-2-3 2-3-2-3 2z" style="box-sizing: border-box;"></path>
+            <path d="M8 8h8M8 12h8M8 16h5" style="box-sizing: border-box;"></path>
+          </svg>
+          Generar reporte
+        </button>
+      </div>
+      <!-- MODAL CONTRATAS HOMOLOGADAS -->
+      <div id="contratasModal" class="contratas-modal">
+        <div class="contratas-modal-header">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <img src="/Entel.png" alt="" style="height:26px;width:auto;" />
+            <h3 style="margin:0;font-size:1.05rem;font-weight:700;color:#0f172a;">Contratas Homologadas</h3>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;">
+          <button type="button" id="btnDescargarContratas" class="btn-descarga" title="Descargar Contratas en Excel">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+            <span>Descargar Contratas</span>
+          </button>
+          <button type="button" onclick="window.closeContratasModal()" title="Cerrar" style="background:transparent;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:6px;border-radius:50%;">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#005CFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+          </div>
+        </div>
+        <div id="contratasList" class="contratas-list"></div>
+        <div id="contratasFooter" class="contratas-footer"></div>
+      </div>
+    </section>
+    
+    <section class="hero-chat-wrapper" style="box-sizing: border-box; font-family: 'Segoe UI', Inter, -apple-system, BlinkMacSystemFont, sans-serif; flex-grow: 1; flex-shrink: 1; flex-basis: 920px; max-width: 1300px; padding: 24px;">
+      <div class="chat-card" style="box-sizing: border-box; font-family: 'Segoe UI', Inter, -apple-system, BlinkMacSystemFont, sans-serif; background-color: rgb(255, 255, 255); border-radius: 24px; box-shadow: rgba(0, 0, 0, 0.25) 0px 20px 50px; color: rgb(26, 26, 26); display: flex; flex-direction: column; height: 720px; width: 100%; overflow: hidden; padding: 24px;">
+        <div class="chat-header" style="box-sizing: border-box; font-family: 'Segoe UI', Inter, -apple-system, BlinkMacSystemFont, sans-serif; border-bottom: 1px solid rgb(240, 240, 240); margin-bottom: 16px; padding-bottom: 12px; display: flex; justify-content: space-between; align-items: center;">
+          <div style="box-sizing: border-box; display: flex; align-items: center; gap: 10px;">
+            <img src="/Miragroup.png" alt="Miragroup" onclick="window.openContratasModal()" style="max-width: 100%; box-sizing: border-box; height: 28px; width: auto; cursor: pointer;" />
+            <h2 style="box-sizing: border-box; font-family: 'Segoe UI', Inter, -apple-system, BlinkMacSystemFont, sans-serif; color: rgb(15, 23, 42); font-size: 1.25rem; font-weight: 700; margin: 0;">Chat de Asistencia</h2>
+          </div>
+          <!-- Botón de Refresh interactivo -->
+          <button id="refreshChat" type="button" title="Reiniciar chat" style="background: transparent; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 6px; border-radius: 50%; transition: background 0.2s;">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#005CFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="pointer-events: none;">
+              <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.73-5.73"/>
+            </svg>
+          </button>
+        </div>
+        <div class="chat-iframe-container" id="chatIframeContainer" style="box-sizing: border-box; background-color: rgb(248, 250, 252); border: 1px solid rgb(226, 232, 240); border-radius: 16px; flex-grow: 1; min-height: 0; overflow: hidden; position: relative;">
+          <div id="webchat" role="main"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ CHAT: Bot Framework Web Chat (reemplaza al iframe) ============ -->
+    <script src="https://cdn.botframework.com/botframework-webchat/4.18.0/webchat.js"></script>
+    <script>
+      window.__miraToken = window.__miraToken || 'DEV_LOCAL_TOKEN_MOCK';
+
+      /* ---------- CONFIGURACIÓN (lo único que quizá debas ajustar) ---------- */
+      var MIRA_CHAT = {
+        // Endpoint de token de Direct Line de tu agente (Copilot Studio > Canales > Aplicación móvil / Web)
+        TOKEN_ENDPOINT:
+          "https://defaulte311279684de4e46a7d33a113c51a3.bc.environment.api.powerplatform.com" +
+          "/powervirtualagents/botsbyschema/crff8_vacio/directline/token?api-version=2022-03-01-preview",
+
+        // true  => envía window.__miraToken como "Authorization: Bearer" al pedir el token
+        // false => petición sin cabecera (agente con autenticación "Sin autenticación")
+        SEND_BEARER: false,
+
+        // Anchos máximos (px) de las burbujas
+        BUBBLE_AGENT_MAX: 1400,
+        BUBBLE_USER_MAX: 520,
+
+        LOCALE: "es-ES"
+      };
+
+      async function obtenerDirectLine() {
+        var headers = {};
+        if (MIRA_CHAT.SEND_BEARER && window.__miraToken) {
+          headers["Authorization"] = "Bearer " + window.__miraToken;
+        }
+        var resp = await fetch(MIRA_CHAT.TOKEN_ENDPOINT, { method: "GET", headers: headers });
+        if (!resp.ok) throw new Error("No se pudo obtener el token (HTTP " + resp.status + ")");
+        var data = await resp.json();
+        return window.WebChat.createDirectLine({ token: data.token });
+      }
+
+      async function iniciarChat() {
+        var host = document.getElementById("webchat");
+        if (!host) return;
+        host.innerHTML = "";
+
+        var styleOptions = {
+          // === ANCHO DE LAS RESPUESTAS ===
+          bubbleMaxWidth: MIRA_CHAT.BUBBLE_AGENT_MAX,
+          bubbleMinWidth: 120,
+          bubbleFromUserMaxWidth: MIRA_CHAT.BUBBLE_USER_MAX,
+          bubbleFromUserMinWidth: 60,
+          messageActivityWordBreak: "normal",   // no parte palabras ("Cantida/d")
+
+          // === Apariencia ===
+          rootHeight: "100%",
+          rootWidth: "100%",
+          backgroundColor: "rgb(248, 250, 252)",  // #005CFF
+          bubbleBackground: "",
+          bubbleBorderColor: "#e2e8f0",
+          bubbleBorderRadius: 10,
+          bubbleFromUserBackground: "#005CFF", // #005CFF", //#dbeafe", 
+          bubbleFromUserBorderColor: "#ffffff",
+          bubbleFromUserBorderRadius: 10,
+          
+          bubbleTextColor: "#1a1a1a", //#fff", //#1a1a1a",
+          hideUploadButton: false,
+          sendBoxHeight: 44,
+          fontSizeSmall: "70%"
+        };
+
+        // Al conectar, dispara el saludo inicial del agente
+        var store = window.WebChat.createStore({}, function (api) {
+          return function (next) {
+            return function (action) {
+              if (action.type === "DIRECT_LINE/CONNECT_FULFILLED") {
+                api.dispatch({
+                  type: "WEB_CHAT/SEND_EVENT",
+                  payload: { name: "startConversation", value: { locale: MIRA_CHAT.LOCALE } }
+                });
+              }
+              return next(action);
+            };
+          };
+        });
+
+        try {
+          var directLine = await obtenerDirectLine();
+          window.WebChat.renderWebChat(
+            { directLine: directLine, store: store, styleOptions: styleOptions, locale: MIRA_CHAT.LOCALE },
+            host
+          );
+        } catch (err) {
+          console.error(err);
+          host.innerHTML =
+            '<div style="padding:16px;font:14px Segoe UI,sans-serif;color:#b91c1c;">' +
+            'No se pudo iniciar el chat. Revisa TOKEN_ENDPOINT / autenticación en la consola (F12).<br>' +
+            '<small>' + String(err.message || err) + '</small></div>';
+        }
+      }
+
+      document.documentElement.style.visibility = 'visible';
+      document.addEventListener("DOMContentLoaded", iniciarChat);
+    </script>
+
+    <!-- Script para accionar el refresh del iframe -->
+    <script>
+        function refreshChatbot() {
+          iniciarChat();   // reinicia la conversación creando un Web Chat nuevo
+        }
+
+        document.addEventListener('click', function (e) {
+          var btn = e.target.closest ? e.target.closest('#refreshChat') : null;
+          if (btn) {
+            e.preventDefault();
+            refreshChatbot();
+          }
+        });
+
+        $(document).ready(() => {
+          $("header, footer, nav, .navbar").remove();
+          $("body").css({
+              "overflow": "hidden",
+              "height": "100vh",
+              "margin": "0",
+              "padding": "0"
+          });
+        });
+
+        $(document).ready(function() {
+          document.title = "Chat Web Consultas";
+          let link = document.querySelector("link[rel*='icon']") || document.createElement('link');
+          link.type = 'image/x-icon';
+          link.rel = 'shortcut icon';
+          link.href = '/MiraGroup.ico'; 
+          document.getElementsByTagName('head')[0].appendChild(link);
+        });
+
+// =====================================================================
+//  INTEGRACIÓN CON POWER AUTOMATE
+// =====================================================================
+window.PP_FLOWS = {
+  listarContratas:   "https://defaulte311279684de4e46a7d33a113c51a3.bc.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/17/workflows/436aecfa365e435a8ffa5dae6f0c8090/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=gwkBTzjJYnxU_sV69JRvt0BUWZAT8S1PewpY6nYINl0", 
+  exportarContratas: "https://defaulte311279684de4e46a7d33a113c51a3.bc.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/25/workflows/01beac50ad75489fb531dc8d6e83d13c/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=tr7kvWnVAOJMPlpcS1QUZoJI5e0kMwWgASIVrL8foI4", 
+  reporteStock:      "https://defaulte311279684de4e46a7d33a113c51a3.bc.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/07/workflows/4d1d74f6b93e4190bdcf43f184810dd5/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=ip1_BaSij1D0bKxrM1RilyamOwe7MCKNjUZuvSopSsg"  
+};
+
+window.callPagesFlow = function (flowIdOrUrl, params) {
+  if (/^https?:\/\//i.test(flowIdOrUrl)) {
+    var ctrl = window.AbortController ? new AbortController() : null;
+    var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 180000) : null;
+    return fetch(flowIdOrUrl, {
+      method: "POST",
+      body: JSON.stringify(params || {}),   
+      signal: ctrl ? ctrl.signal : undefined
+    }).then(function (r) {
+      if (timer) clearTimeout(timer);
+      if (!r.ok) throw new Error("Error " + r.status + " al llamar al flujo HTTP");
+      return r.text();
+    }).then(function (t) {
+      try { return t ? JSON.parse(t) : {}; } catch (e) { return {}; }
+    });
+  }
+  return new Promise(function (resolve, reject) {
+    var opts = {
+      type: "POST",
+      url: "/_api/cloudflow/v1.0/trigger/" + flowIdOrUrl,
+      contentType: "application/json",
+      data: JSON.stringify({ eventData: JSON.stringify(params || {}) }),
+      timeout: 180000
+    };
+    var req = (window.shell && shell.ajaxSafePost) ? shell.ajaxSafePost(opts) : $.ajax(opts);
+    req.done(function (resp) {
+      try { if (typeof resp === "string") resp = JSON.parse(resp); } catch (e) {}
+      resolve(resp || {});
+    }).fail(function (xhr) {
+      reject(new Error("Error " + (xhr && xhr.status) + " al llamar al flujo " + flowIdOrUrl));
+    });
+  });
+};
+
+window.ppOut = function (resp, name) {
+  if (!resp) return undefined;
+  var k = Object.keys(resp).find(function (x) { return x.toLowerCase() === name.toLowerCase(); });
+  return k ? resp[k] : undefined;
+};
+
+window.downloadBase64File = function (b64, fileName) {
+  var bin = atob(b64), len = bin.length, bytes = new Uint8Array(len);
+  for (var i = 0; i < len; i++) bytes[i] = bin.charCodeAt(i);
+  var blob = new Blob([bytes], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+  if (window.navigator && window.navigator.msSaveOrOpenBlob) { window.navigator.msSaveOrOpenBlob(blob, fileName); return; }
+  var url = URL.createObjectURL(blob), a = document.createElement("a");
+  a.href = url; a.download = fileName; document.body.appendChild(a); a.click();
+  setTimeout(function () { URL.revokeObjectURL(url); a.remove(); }, 1500);
+};
+
+window.ppToast = function (msg, isError) {
+  var t = document.getElementById("ppToast");
+  if (!t) { if (isError) console.error(msg); return; }
+  t.textContent = msg;
+  t.className = "pp-toast show" + (isError ? " error" : "");
+  clearTimeout(window.__ppToastTimer);
+  window.__ppToastTimer = setTimeout(function () { t.className = "pp-toast"; }, 5000);
+};
+
+function setBusy(btn, busy, label) {
+  if (!btn) return;
+  if (busy) {
+    btn.dataset.originalHtml = btn.innerHTML;
+    btn.disabled = true; btn.classList.add("is-busy");
+    btn.innerHTML = '<span class="pp-spinner"></span>' + (label || "Procesando...");
+  } else {
+    btn.disabled = false; btn.classList.remove("is-busy");
+    if (btn.dataset.originalHtml) btn.innerHTML = btn.dataset.originalHtml;
+  }
+}
+
+function nombreSeguro(nombre, nombreDefault) {
+  var n = (nombre || "").toString().trim();
+  var valido = /^[\w\-. ]+\.xlsx$/i.test(n) && n.indexOf("(") === -1;
+  if (valido) return n;
+  var d = new Date(), p = function (x) { return (x < 10 ? "0" : "") + x; };
+  var sello = d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + "_" + p(d.getHours()) + p(d.getMinutes());
+  return nombreDefault.replace(/\.xlsx$/i, "") + "_" + sello + ".xlsx";
+}
+
+function descargarDesdeFlujo(btn, flowId, nombreDefault, labelBusy) {
+  if (btn && btn.disabled) return;
+  setBusy(btn, true, labelBusy);
+  window.callPagesFlow(flowId, {})
+    .then(function (resp) {
+      var b64 = window.ppOut(resp, "archivo");
+      var nombre = nombreSeguro(window.ppOut(resp, "nombre"), nombreDefault);
+      var error = window.ppOut(resp, "error");
+      if (error) throw new Error(error);
+      if (!b64) throw new Error("El flujo no devolvió el archivo.");
+      window.downloadBase64File(b64, nombre);
+      var filas = window.ppOut(resp, "filas");
+      window.ppToast("Descarga lista" + (filas !== undefined ? " (" + filas + " registros)" : "") + ".");
+    })
+    .catch(function (err) {
+      console.error(err);
+      window.ppToast("No se pudo generar el archivo. Intente nuevamente en unos segundos.", true);
+    })
+    .then(function () { setBusy(btn, false); });
+}
+
+window.contratasData = null;      
+window.__contratasLoading = null;
+
+function normalizarContrata(row) {
+  var keys = Object.keys(row);
+  function pick(regex) {
+    var k = keys.find(function (x) { return regex.test(x); });
+    return k && row[k] !== null && row[k] !== undefined ? String(row[k]).trim() : "";
+  }
+  var nombre = pick(/^nombre$/i) || pick(/contrata|razon|empresa|proveedor|nombre/i);
+  var ruc = pick(/ruc/i);
+  var subinv = pick(/^subinventario$/i) || pick(/subinv/i);
+  var direccion = pick(/direcci/i);
+  if (ruc && nombre.indexOf(ruc) === -1) nombre = nombre + "_" + ruc;
+  return { nombre: nombre, subinventario: subinv, direccion: direccion };
+}
+
+function escapeHtml(t) {
+  return String(t).replace(/[&<>"']/g, function (c) {
+    return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+  });
+}
+
+window.cargarContratas = function (forzar) {
+  if (window.contratasData && !forzar) return Promise.resolve(window.contratasData);
+  if (window.__contratasLoading) return window.__contratasLoading;
+  window.__contratasLoading = window.callPagesFlow(window.PP_FLOWS.listarContratas, {})
+    .then(function (resp) {
+      var raw = window.ppOut(resp, "contratas");
+      var rows = typeof raw === "string" ? JSON.parse(raw || "[]") : (raw || []);
+      window.contratasData = rows.map(normalizarContrata).filter(function (r) { return r.nombre || r.subinventario; });
+      return window.contratasData;
+    })
+    .finally(function () { window.__contratasLoading = null; });
+  return window.__contratasLoading;
+};
+
+window.renderContratas = function (forzar) {
+  var list = document.getElementById("contratasList");
+  var footer = document.getElementById("contratasFooter");
+  if (!list) return;
+  if (!window.contratasData || forzar) {
+    list.innerHTML = '<div class="contratas-estado"><span class="pp-spinner"></span>Cargando contratas...</div>';
+  }
+  window.cargarContratas(forzar).then(function (data) {
+    if (!data.length) { list.innerHTML = '<div class="contratas-estado">No hay contratas registradas.</div>'; return; }
+    list.innerHTML = data.map(function (item) {
+      return '<div class="contrata-item"><div class="contrata-name">' + escapeHtml(item.nombre) +
+             '</div><div class="contrata-ruc">Subinventario: ' + escapeHtml(item.subinventario) + '</div>' +
+             (item.direccion ? '<div class="contrata-ruc">Dirección: ' + escapeHtml(item.direccion) + '</div>' : '') +
+             '</div>';
+    }).join("");
+    if (footer) footer.textContent = data.length + " contratas · actualizado " + new Date().toLocaleTimeString("es-PE", { hour: "2-digit", minute: "2-digit" });
+  }).catch(function (err) {
+    console.error(err);
+    list.innerHTML = '<div class="contratas-estado error">No se pudo cargar la lista de contratas.<br>' +
+      '<button type="button" class="btn-reintentar" onclick="window.renderContratas(true)">Reintentar</button></div>';
+  });
+};
+
+window.openContratasModal = function () {
+  var modal = document.getElementById("contratasModal");
+  if (!modal) { console.warn("No se encontró #contratasModal en el DOM"); return; }
+  modal.classList.add("active");
+  window.renderContratas(true);
+};
+
+window.closeContratasModal = function () {
+  var modal = document.getElementById("contratasModal");
+  if (modal) modal.classList.remove("active");
+};
+
+document.addEventListener("keydown", function (e) {
+  if (e.key === "Escape") window.closeContratasModal();
+});
+
+document.addEventListener("click", function (e) {
+  var t = e.target.closest ? e.target : null;
+  if (!t) return;
+  var btnContratas = t.closest("#btnDescargarContratas");
+  if (btnContratas) {
+    e.preventDefault();
+    descargarDesdeFlujo(btnContratas, window.PP_FLOWS.exportarContratas, "Contratas.xlsx", "Generando...");
+    return;
+  }
+  var btnReporte = t.closest("#btnGenerarReporte");
+  if (btnReporte) {
+    e.preventDefault();
+    descargarDesdeFlujo(btnReporte, window.PP_FLOWS.reporteStock, "Reporte_Stock.xlsx", "Generando reporte...");
+  }
+});
+
+    </script>
+
+  </main>
+  <div id="ppToast" class="pp-toast" role="status" aria-live="polite"></div>
+  <div class="footer-note" style="box-sizing: border-box; font-family: 'Segoe UI', Inter, -apple-system, BlinkMacSystemFont, sans-serif; font-size: 0.75rem; color: rgba(26,26,26,0.6); white-space: nowrap; padding-bottom: 10px;">© MiraGroup 2026</div>
+</div>
+<div class="row sectionBlockLayout text-start" style="box-sizing: border-box; display: flex; flex-wrap: wrap; margin: 0px; min-height: auto; padding: 8px;">
+  <div class="container" style="box-sizing: border-box; padding: 0px; display: flex; flex-wrap: wrap;"><div class="col-lg-12 columnBlockLayout" style="box-sizing: border-box; flex-grow: 1; display: flex; flex-direction: column; min-width: 250px;"></div></div>
+</div>
